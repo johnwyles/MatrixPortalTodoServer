@@ -1,0 +1,42 @@
+# Python
+*.py
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+.Python
+*.so
+
+# CircuitPython
+*.mpy
+*.toml
+boot_out.txt
+code.py
+lib/
+circuitpy_lib/
+
+# Arduino build artifacts
+*.hex
+*.elf
+*.bin
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+serial.log
+
+# Keep only Arduino files
+!*.ino
+!*.cpp
+!*.h
