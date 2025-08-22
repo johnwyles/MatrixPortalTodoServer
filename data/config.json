@@ -1,0 +1,18 @@
+{
+  "server_port": 80,
+  "max_todos": 20,
+  "max_todo_length": 50,
+  "todos_file": "/todos.json",
+  "matrix_width": 64,
+  "matrix_height": 32,
+  "matrix_brightness": 50,
+  "matrix_color_depth": 4,
+  "scroll_speed": 150,
+  "animation_speed": 50,
+  "matrix_update_interval": 5000,
+  "wifi_retry_delay": 1000,
+  "wifi_max_retries": 10,
+  "enable_scrolling": true,
+  "enable_animations": true,
+  "enable_auto_reconnect": true
+}

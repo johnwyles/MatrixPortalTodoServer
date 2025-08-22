@@ -1,234 +1,346 @@
-# MatrixPortal M4 Arduino TODO Server
+# MatrixPortal M4 TODO Server
 
-A fully functional web server with REST API for TODO management running on the Adafruit MatrixPortal M4 using **Arduino**. Features a responsive web interface and LED matrix display.
-
-## Why Arduino?
-
-- **Better Memory Management**: 192KB SRAM available vs ~70KB in CircuitPython
-- **No Memory Crashes**: Compiled code with predictable memory usage
-- **Faster Performance**: No interpreter overhead
-- **More Stable**: No filesystem issues or auto-reload problems
-- **Better Libraries**: WiFiNINA and Protomatter are battle-tested
+A professional web-based TODO management system running on the Adafruit MatrixPortal M4 with Arduino. Features a REST API, responsive web interface, LED matrix display with auto-rotation, and persistent storage.
 
 ## Features
 
-- ✅ **Web Server** on port 80 with HTML interface
-- ✅ **REST API** with JSON responses
-- ✅ **Full CRUD** operations (Create, Read, Update, Delete)
-- ✅ **LED Matrix Display** showing IP address and TODO count
-- ✅ **Responsive Web UI** with JavaScript
-- ✅ **Memory Efficient** - stores 20 TODOs with plenty of headroom
-
-## Hardware
-
-- **Adafruit MatrixPortal M4**
-  - ATSAMD51J19 Cortex M4 processor (120MHz, 512KB Flash, 192KB SRAM)
-  - ESP32 WiFi coprocessor (handles all networking)
-  - 64x32 RGB LED Matrix connector
-  - USB-C for power and programming
+- **Web Server & REST API** - Full CRUD operations for TODO management
+- **LED Matrix Display** - 64x32 RGB display with scrolling TODO list
+- **Auto-Rotation** - Accelerometer-based orientation detection (portrait/landscape)
+- **Persistent Storage** - TODOs saved to QSPI flash, survive power cycles
+- **Auto Backup/Restore** - Automatic TODO preservation during firmware updates
+- **Character Validation** - Ensures only displayable ASCII characters (32-126)
+- **WiFi Auto-Reconnect** - Maintains connection automatically
+- **Professional Architecture** - Modular design with separated concerns
 
 ## Quick Start
 
-### 1. Install Arduino IDE
+### One-Command Setup
 
-Download and install Arduino IDE 1.8.13 or later from [arduino.cc](https://www.arduino.cc/en/software)
-
-### 2. Add Board Support
-
-1. Open **File > Preferences**
-2. Add to "Additional Boards Manager URLs":
-   ```
-   https://adafruit.github.io/arduino-board-index/package_adafruit_index.json
-   ```
-3. Open **Tools > Board > Boards Manager**
-4. Search and install **"Adafruit SAMD Boards"**
-5. Select **Tools > Board > Adafruit SAMD > Adafruit Matrix Portal M4**
-
-### 3. Install Libraries
-
-Open **Tools > Manage Libraries** and install:
-- **WiFiNINA** by Arduino
-- **Adafruit Protomatter** by Adafruit  
-- **ArduinoJson** by Benoit Blanchon (v6.x)
-- **Adafruit GFX Library** by Adafruit
-
-### 4. Configure WiFi
-
-Edit `matrixportal_todo_server.ino` and update:
-```cpp
-const char* ssid = "your-wifi-name";
-const char* password = "your-wifi-password";
+```bash
+git clone https://github.com/johnwyles/MatrixPortalTodoServer
+cd matrixm4portal
+./setup.sh
 ```
 
-### 5. Upload
+This installs Arduino CLI, board support, and all required libraries automatically.
 
-1. Connect MatrixPortal M4 via USB-C
-2. Double-click RESET button (LED turns green)
-3. Select port: **Tools > Port > COMx (Adafruit Matrix Portal M4)**
-4. Click **Upload**
+### Configure WiFi
+
+1. Copy the example secrets file:
+```bash
+cp src/arduino_secrets.h.example src/arduino_secrets.h
+```
+
+2. Edit `src/arduino_secrets.h` with your WiFi credentials:
+```cpp
+#define WIFI_SSID "your-network-name"
+#define WIFI_PASSWORD "your-password"
+#define DEVICE_IP "10.0.0.65"  // Your device's IP (optional)
+```
+
+### Upload to Device
+
+Connect your MatrixPortal M4 via USB and run:
+```bash
+./sync.sh
+```
+
+This automatically:
+- Backs up current TODOs from the device
+- Compiles and uploads the firmware
+- Restores your TODOs after upload
+- Shows the device IP when complete
+
+## Manual Setup (if setup.sh fails)
+
+### Install Arduino CLI
+
+```bash
+# Linux
+curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz | tar xz -C bin/
+
+# macOS
+curl -fsSL https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_macOS_64bit.tar.gz | tar xz -C bin/
+```
+
+### Install Board Support
+
+```bash
+./bin/arduino-cli config init
+./bin/arduino-cli config add board_manager.additional_urls https://adafruit.github.io/arduino-board-index/package_adafruit_index.json
+./bin/arduino-cli core update-index
+./bin/arduino-cli core install adafruit:samd
+```
+
+### Install Libraries
+
+```bash
+./bin/arduino-cli lib install "WiFiNINA"
+./bin/arduino-cli lib install "ArduinoJson"
+./bin/arduino-cli lib install "Adafruit Protomatter"
+./bin/arduino-cli lib install "Adafruit SPIFlash"
+./bin/arduino-cli lib install "SdFat - Adafruit Fork"
+./bin/arduino-cli lib install "Adafruit LIS3DH"
+./bin/arduino-cli lib install "Adafruit Unified Sensor"
+./bin/arduino-cli lib install "Adafruit BusIO"
+```
 
 ## Usage
 
 ### Web Interface
 
-The LED matrix displays the IP address. Open your browser:
+After upload, the LED matrix displays the device IP address. Open in your browser:
 ```
-http://[IP-ADDRESS]/
+http://[DEVICE-IP]/
 ```
+
+The web interface provides:
+- Add new TODOs
+- Mark TODOs as complete/incomplete
+- Edit TODO text inline
+- Delete TODOs
+- Character validation (ASCII 32-126 only)
 
 ### REST API
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/todos` | Get all TODOs |
-| POST | `/api/todos` | Create new TODO |
-| PUT | `/api/todos/{id}/toggle` | Toggle done status |
-| DELETE | `/api/todos/{id}` | Delete TODO |
+| Method | Endpoint | Description | Body |
+|--------|----------|-------------|------|
+| GET | `/api/todos` | Get all TODOs | - |
+| POST | `/api/todos` | Create new TODO | `{"text": "Task"}` |
+| PUT | `/api/todos/{id}` | Update TODO | `{"text": "Updated", "done": true}` |
+| PUT | `/api/todos/{id}/toggle` | Toggle done status | - |
+| DELETE | `/api/todos/{id}` | Delete TODO | - |
+| GET | `/api/config` | Get configuration | - |
 
-### Example API Calls
+### Example API Usage
 
 ```bash
 # Get all TODOs
-curl http://192.168.1.100/api/todos
+curl http://10.0.0.65/api/todos
 
-# Add TODO
-curl -X POST http://192.168.1.100/api/todos \
+# Add a new TODO
+curl -X POST http://10.0.0.65/api/todos \
   -H "Content-Type: application/json" \
-  -d '{"text":"New task"}'
+  -d '{"text": "Build something awesome"}'
 
-# Toggle TODO
-curl -X PUT http://192.168.1.100/api/todos/1/toggle
+# Mark TODO as done
+curl -X PUT http://10.0.0.65/api/todos/0/toggle
 
-# Delete TODO  
-curl -X DELETE http://192.168.1.100/api/todos/1
+# Update TODO text
+curl -X PUT http://10.0.0.65/api/todos/0 \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Build something MORE awesome", "done": false}'
+
+# Delete TODO
+curl -X DELETE http://10.0.0.65/api/todos/0
 ```
 
 ## LED Matrix Display
 
 The 64x32 RGB matrix shows:
-- **Line 1**: IP address (cyan)
-- **Line 2**: TODO count - active/total
-  - 🟢 Green = All done
-  - 🟡 Yellow = Work to do
-  - ⚪ White = Empty list
+
+### Boot Sequence
+1. "Booting" message
+2. WiFi connection status
+3. Server initialization progress (red progress bar)
+4. IP address display (10 seconds)
+5. TODO list (scrolling if needed)
+
+### TODO Display
+- Shows up to 6 TODOs in landscape, 12 in portrait
+- Completed items shown with strikethrough
+- Auto-scrolls long text
+- Updates in real-time when modified via web
+
+### Auto-Rotation
+The accelerometer detects device orientation:
+- **Landscape** (0° and 180°): 6 lines of text
+- **Portrait** (90° and 270°): 12 lines of text
+- Smooth transitions between orientations
+- Text always remains upright
 
 ## Project Structure
 
 ```
 matrixm4portal/
-├── matrixportal_todo_server/
-│   ├── matrixportal_todo_server.ino  # Main Arduino sketch
-│   └── README.md                      # Detailed documentation
-├── monitor_serial.sh                  # Serial monitor script
-└── README.md                          # This file
+├── matrixm4portal.ino         # Main Arduino sketch
+├── src/                       # Source headers
+│   ├── arduino_secrets.h      # WiFi credentials (create from .example)
+│   ├── arduino_secrets.h.example
+│   ├── config.h              # Configuration structures
+│   ├── todo_manager.h        # TODO data management
+│   ├── simple_display.h      # LED matrix control
+│   ├── wifi_manager.h        # WiFi connection handling
+│   ├── storage_manager.h     # QSPI flash storage
+│   ├── http_server.h         # Web server implementation
+│   ├── web_content.h         # HTML/CSS/JS interface
+│   ├── orientation_manager.h # Accelerometer handling
+│   └── Font5x5Fixed.h        # Custom font definition
+├── data/                     # Configuration files
+│   ├── config.json          # Server configuration
+│   ├── todos.json           # User TODOs (auto-created)
+│   └── todos.json.example   # Default TODO template
+├── bin/                     # Arduino CLI binary (auto-installed)
+├── setup.sh                 # One-command setup script
+├── sync.sh                  # Upload with TODO backup/restore
+└── .gitignore              # Excludes secrets and user data
 ```
+
+## Configuration
+
+### data/config.json
+```json
+{
+  "server_port": 80,
+  "display_brightness": 50,
+  "scroll_speed": 50,
+  "auto_save": true,
+  "debug_mode": false
+}
+```
+
+### Display Settings
+- `display_brightness`: 0-255 (higher = brighter)
+- `scroll_speed`: Milliseconds between scroll steps
+- `auto_save`: Save TODOs to flash on change
 
 ## Troubleshooting
 
-### WiFi Issues
-- Ensure 2.4GHz network (5GHz not supported)
-- Check credentials in sketch
-- Try power cycling
+### Common Issues & Solutions
 
-### Upload Failed
-- Double-click RESET for bootloader mode
-- Check correct port selected
-- Try different USB cable
+| Problem | Solution |
+|---------|----------|
+| Upload fails | Double-click RESET (LED turns green), try within 10 seconds |
+| "No device found" | Check USB cable, run `ls -la /dev/ttyACM*` |
+| WiFi won't connect | Use 2.4GHz network only, check credentials in `src/arduino_secrets.h` |
+| Display blank | Check power (USB may be insufficient), verify ribbon cable |
+| TODOs lost | Check `data/todos.json` backup, TODOs persist in QSPI flash |
+| Characters garbled | Only ASCII 32-126 supported, no emojis |
+| "Matrix init failed" | Power cycle board, check connections |
+| "Flash init failed" | Hardware issue, TODOs won't persist |
 
-### No Display
-- Check matrix power (needs 5V 4A supply for full brightness)
-- Verify pin connections
-- Check `matrix.begin()` return value
+### LED Status Colors
+- **Cyan IP** - System normal
+- **Yellow TODOs** - Tasks pending  
+- **Green TODOs** - All complete
+- **Red text** - Error condition
 
-## Serial Monitor
-
-Use the included script:
+### Linux Permissions
 ```bash
-./monitor_serial.sh
+# Add user to dialout group for serial access
+sudo usermod -a -G dialout $USER
+# Log out and back in
 ```
 
-Or manually:
+## Development
+
+### Compile Only
 ```bash
-sudo screen /dev/ttyACM0 115200
+./bin/arduino-cli compile --fqbn adafruit:samd:adafruit_matrixportal_m4 .
+```
+
+### Manual Upload (without backup)
+```bash
+./bin/arduino-cli upload -p /dev/ttyACM0 --fqbn adafruit:samd:adafruit_matrixportal_m4 .
+```
+
+### Serial Monitor
+```bash
+./bin/arduino-cli monitor -p /dev/ttyACM0
 ```
 
 ## Memory Usage
 
-- **SAMD51**: 192KB SRAM total
-- Matrix buffer: ~16KB
-- TODO storage: ~1.2KB (20 items)
-- Web server: ~10KB
+- **SAMD51 Processor**: 512KB Flash, 192KB SRAM
+- Matrix Buffer: ~16KB
+- TODO Storage: ~2KB (20 items max)
+- Web Server: ~10KB
 - **Free RAM**: >150KB
 
-## Testing
+## Security Notes
 
-### Quick Test
-After uploading, test the server is working:
-```bash
-# Test API endpoint
-curl http://10.0.0.65/api/todos
-
-# Run full test suite
-cd tests
-./run_all_tests.sh 10.0.0.65
-```
-
-### Test Suite
-Comprehensive tests in `tests/` directory:
-- `test_basic_connectivity.sh` - Verify server is reachable
-- `test_http_methods.sh` - Test all HTTP methods work
-- `test_api_endpoints.sh` - Test all API endpoints
-- `debug_http.py` - Raw HTTP debugging tool
-- `run_all_tests.sh` - Run entire test suite
-
-### Upload & Compile
-```bash
-# Compile sketch
-./bin/arduino-cli compile --fqbn adafruit:samd:adafruit_matrixportal_m4 matrixportal_todo_server
-
-# Upload to device (double-click RESET first for bootloader mode)
-./bin/arduino-cli upload -p /dev/ttyACM0 --fqbn adafruit:samd:adafruit_matrixportal_m4 matrixportal_todo_server
-
-# Or use the helper script
-./upload.sh matrixportal_todo_server
-```
-
-## Troubleshooting
-
-See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for detailed solutions to common issues.
-
-Quick fixes:
-- Upload issues: Use `./upload.sh`
-- WiFi problems: Check 2.4GHz network, verify credentials
-- Memory issues: Monitor with serial `memory` command
-- Display problems: Test with `test-anim` command
-
-## Project Structure
-
-```
-matrixm4portal/
-├── matrixportal_todo_server/         # Main Arduino sketch
-│   ├── matrixportal_todo_server.ino  # Main server code
-│   ├── config.h                      # WiFi and system config
-│   ├── todo_manager.h                # TODO data management
-│   ├── matrix_display.h              # LED matrix control
-│   ├── wifi_manager.h                # WiFi connection manager
-│   └── storage_manager.h             # Flash storage operations
-├── tests/                            # Test suite
-│   ├── run_all_tests.sh             # Master test runner
-│   ├── test_basic_connectivity.sh    # Connectivity tests
-│   ├── test_http_methods.sh         # HTTP method tests
-│   ├── test_api_endpoints.sh        # API endpoint tests
-│   └── debug_http.py                # Raw HTTP debugger
-├── bin/                              # Arduino CLI binary
-├── upload.sh                         # Upload helper script
-└── TROUBLESHOOTING.md               # Detailed troubleshooting guide
-```
+- Never commit `src/arduino_secrets.h` (it's in .gitignore)
+- The device IP in secrets is optional (used by sync.sh)
+- No authentication on API endpoints (local network only)
+- Character validation prevents injection attacks
 
 ## License
 
-MIT - Use freely!
+MIT License - See LICENSE file for details
+
+## Advanced Topics
+
+### Serial Debug Commands
+
+Connect via serial monitor for debugging:
+```bash
+./bin/arduino-cli monitor -p /dev/ttyACM0
+```
+
+Useful serial commands (if implemented):
+- `status` - System overview
+- `wifi` - WiFi connection details
+- `memory` - RAM usage stats
+- `clear` - Delete all TODOs
+- `reboot` - Restart system
+
+### API Client Example
+
+```cpp
+// Example Arduino client to control the TODO server
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+
+const char* SERVER_IP = "10.0.0.65";
+
+void addTodo(String text) {
+  HTTPClient http;
+  http.begin("http://" + String(SERVER_IP) + "/api/todos");
+  http.addHeader("Content-Type", "application/json");
+  
+  StaticJsonDocument<200> doc;
+  doc["text"] = text;
+  String json;
+  serializeJson(doc, json);
+  
+  int httpCode = http.POST(json);
+  http.end();
+}
+```
+
+### Recovery Mode
+
+If the system becomes unresponsive:
+
+1. Enter bootloader mode:
+   - Hold BOOT button
+   - Click RESET button
+   - Release BOOT button
+   - LED should pulse
+
+2. Re-upload firmware:
+   ```bash
+   ./sync.sh
+   ```
+
+## Contributing
+
+Pull requests welcome! Please ensure:
+- Code follows existing style conventions
+- No hardcoded credentials or secrets
+- Test with sync.sh before submitting
+- Update README if adding features
+
+## Credits
+
+Built with:
+- [Adafruit MatrixPortal M4](https://www.adafruit.com/product/4745)
+- [Arduino CLI](https://arduino.github.io/arduino-cli/)
+- [Adafruit Libraries](https://github.com/adafruit)
+- [ArduinoJson](https://arduinojson.org/)
 
 ---
 
-**No CircuitPython Required!** Pure Arduino implementation for stability and performance.
+**No CircuitPython!** Pure Arduino implementation for maximum performance and stability.

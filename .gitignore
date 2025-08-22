@@ -21,6 +21,9 @@ circuitpy_lib/
 *.bin
 build/
 
+# Arduino CLI binary (36MB)
+bin/
+
 # IDE
 .vscode/
 .idea/
@@ -35,6 +38,18 @@ Thumbs.db
 # Logs
 *.log
 serial.log
+
+# Secrets - NEVER commit these!
+src/arduino_secrets.h
+*.secret
+*.key
+
+# BUT keep the example file
+!src/arduino_secrets.h.example
+
+# User data - device-specific
+data/todos.json
+.last_device_ip
 
 # Keep only Arduino files
 !*.ino

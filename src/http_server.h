@@ -29,6 +29,17 @@ private:
   void sendError(WiFiClient client, int statusCode, String message);
   void sendOK(WiFiClient client);
   void sendCORS(WiFiClient client);
+  
+  // Validate that text only contains ASCII 32-126
+  bool isValidTodoText(const char* text) {
+    if (!text) return false;
+    for (int i = 0; text[i] != '\0'; i++) {
+      if (text[i] < 32 || text[i] > 126) {
+        return false;
+      }
+    }
+    return strlen(text) <= MAX_TODO_TEXT_LENGTH;
+  }
 };
 
 // Implementation
@@ -135,6 +146,13 @@ void HTTPServer::handleAPI(WiFiClient client, String method, String path, String
     
     if (!error && doc["text"].is<const char*>()) {
       const char* text = doc["text"];
+      
+      // Validate characters
+      if (!isValidTodoText(text)) {
+        sendError(client, 400, "Invalid characters. Only ASCII 32-126 allowed, max 50 chars");
+        return;
+      }
+      
       int id = todoManager->addTodo(text);
       
       if (id != -1) {
@@ -210,6 +228,12 @@ void HTTPServer::handleAPI(WiFiClient client, String method, String path, String
     
     if (!error && doc["text"].is<const char*>()) {
       const char* newText = doc["text"];
+      
+      // Validate characters
+      if (!isValidTodoText(newText)) {
+        sendError(client, 400, "Invalid characters. Only ASCII 32-126 allowed, max 50 chars");
+        return;
+      }
       
       if (todoManager->updateTodo(id, newText)) {
         storage->saveTodos(*todoManager);

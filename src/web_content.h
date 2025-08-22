@@ -34,7 +34,7 @@ String WebContent::getHTMLStructure() {
   
   // Add TODO form
   html += "<div class=\"add-form\">";
-  html += "<input type=\"text\" id=\"newTodo\" placeholder=\"Add new TODO...\" onkeypress=\"if(event.key==='Enter')addTodo()\">";
+  html += "<input type=\"text\" id=\"newTodo\" placeholder=\"Add new TODO...\" maxlength=\"50\" onkeypress=\"if(event.key==='Enter')addTodo()\" oninput=\"validateAndWarn(this)\">";
   html += "<button onclick=\"addTodo()\">Add</button>";
   html += "</div>";
   
@@ -229,6 +229,23 @@ String WebContent::getJavaScript() {
   js += "let editingId = null;";
   js += "let draggedItem = null;";
   
+  // Character validation - only ASCII 32-126 allowed
+  js += "function sanitizeInput(text) {";
+  js += "  return text.replace(/[^\\x20-\\x7E]/g, '');";
+  js += "}";
+  
+  js += "function validateAndWarn(input) {";
+  js += "  const original = input.value;";
+  js += "  const sanitized = sanitizeInput(original);";
+  js += "  if (original !== sanitized) {";
+  js += "    input.value = sanitized;";
+  js += "    alert('Invalid characters removed. Only ASCII characters are supported.');";
+  js += "  }";
+  js += "  if (input.value.length > 50) {";
+  js += "    input.value = input.value.substring(0, 50);";
+  js += "  }";
+  js += "}";
+  
   // Load statistics
   js += "function loadStats() {";
   js += "  fetch('/api/stats').then(r => r.json()).then(data => {";
@@ -283,7 +300,8 @@ String WebContent::getJavaScript() {
   // Add TODO
   js += "function addTodo() {";
   js += "  const input = document.getElementById('newTodo');";
-  js += "  const text = input.value.trim();";
+  js += "  validateAndWarn(input);";
+  js += "  const text = sanitizeInput(input.value.trim());";
   js += "  if (!text) return;";
   js += "  fetch('/api/todos', {";
   js += "    method: 'POST',";
@@ -315,11 +333,15 @@ String WebContent::getJavaScript() {
   js += "  if (editingId !== null) return;";
   js += "  editingId = id;";
   js += "  const text = elem.getAttribute('data-text');";
-  js += "  elem.innerHTML = '<input class=\"todo-edit\" value=\"' + text + '\" ';";
-  js += "  elem.innerHTML += 'onkeydown=\"handleEditKey(event, ' + id + ')\" ';";
-  js += "  elem.innerHTML += 'onblur=\"saveEdit(' + id + ')\">';";
-  js += "  elem.querySelector('input').focus();";
-  js += "  elem.querySelector('input').select();";
+  js += "  const input = document.createElement('input');";
+  js += "  input.className = 'todo-edit';";
+  js += "  input.value = text;";
+  js += "  input.addEventListener('keydown', function(event) { handleEditKey(event, id); });";
+  js += "  input.addEventListener('blur', function() { saveEdit(id); });";
+  js += "  elem.innerHTML = '';";
+  js += "  elem.appendChild(input);";
+  js += "  input.focus();";
+  js += "  input.select();";
   js += "}";
   
   js += "function handleEditKey(event, id) {";
@@ -334,7 +356,8 @@ String WebContent::getJavaScript() {
   js += "function saveEdit(id) {";
   js += "  const input = document.querySelector('#todo-' + id + ' .todo-edit');";
   js += "  if (!input) return;";
-  js += "  const newText = input.value.trim();";
+  js += "  validateAndWarn(input);";
+  js += "  const newText = sanitizeInput(input.value.trim());";
   js += "  if (newText) {";
   js += "    fetch('/api/todos/' + id, {";
   js += "      method: 'PUT',";

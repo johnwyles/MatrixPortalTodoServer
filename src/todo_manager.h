@@ -21,6 +21,21 @@ private:
   
   void compactPositions();  // Ensure positions are contiguous
   
+  // Sanitize text to only contain displayable characters
+  void sanitizeText(char* text) {
+    if (!text) return;
+    bool hadInvalid = false;
+    for (int i = 0; text[i] != '\0'; i++) {
+      if (text[i] < 32 || text[i] > 126) {
+        text[i] = '?';  // Replace invalid chars with ?
+        hadInvalid = true;
+      }
+    }
+    if (hadInvalid && DEBUG_SERIAL) {
+      Serial.println("Warning: Invalid characters replaced with '?'");
+    }
+  }
+  
 public:
   TodoManager();
   
@@ -74,6 +89,7 @@ int TodoManager::addTodo(const char* text) {
       todos[i].id = nextId++;
       strncpy(todos[i].text, text, MAX_TODO_TEXT_LENGTH - 1);
       todos[i].text[MAX_TODO_TEXT_LENGTH - 1] = '\0';
+      sanitizeText(todos[i].text);  // Sanitize after copying
       todos[i].done = false;
       todos[i].active = true;
       todos[i].position = todoCount;  // Add at end
@@ -140,6 +156,7 @@ bool TodoManager::updateTodo(int id, const char* text) {
     if (todos[i].active && todos[i].id == id) {
       strncpy(todos[i].text, text, MAX_TODO_TEXT_LENGTH - 1);
       todos[i].text[MAX_TODO_TEXT_LENGTH - 1] = '\0';
+      sanitizeText(todos[i].text);  // Sanitize after copying
       
       if (DEBUG_SERIAL) {
         Serial.print("Updated TODO: ");
@@ -316,6 +333,7 @@ bool TodoManager::loadFromJSON(const String& json) {
         todos[i].id = id;
         strncpy(todos[i].text, text, MAX_TODO_TEXT_LENGTH - 1);
         todos[i].text[MAX_TODO_TEXT_LENGTH - 1] = '\0';
+        sanitizeText(todos[i].text);  // Sanitize when loading from JSON
         todos[i].done = done;
         todos[i].active = true;
         todos[i].position = position;

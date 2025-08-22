@@ -1,0 +1,57 @@
+{
+  "todos": [
+    {
+      "id": 1,
+      "text": "Set up home automation",
+      "done": false,
+      "position": 0
+    },
+    {
+      "id": 2,
+      "text": "Read The Pragmatic Programmer",
+      "done": false,
+      "position": 1
+    },
+    {
+      "id": 3,
+      "text": "Gym workout - 3x week",
+      "done": false,
+      "position": 2
+    },
+    {
+      "id": 4,
+      "text": "Grocery shopping list",
+      "done": false,
+      "position": 3
+    },
+    {
+      "id": 5,
+      "text": "Respond to emails",
+      "done": false,
+      "position": 4
+    },
+    {
+      "id": 6,
+      "text": "Learn Arduino programming",
+      "done": false,
+      "position": 5
+    },
+    {
+      "id": 7,
+      "text": "Water the plants",
+      "done": false,
+      "position": 6
+    },
+    {
+      "id": 8,
+      "text": "Coffee meeting Thursday",
+      "done": false,
+      "position": 7
+    }
+  ],
+  "stats": {
+    "total": 8,
+    "active": 8,
+    "done": 0
+  }
+}

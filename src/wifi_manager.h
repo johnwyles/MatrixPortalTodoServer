@@ -18,7 +18,7 @@ public:
   bool connect(const char* ssid, const char* password);
   void disconnect();
   bool isConnected();
-  void handleConnection();  // Call in loop for auto-reconnect
+  void handleConnection(const char* ssid = nullptr, const char* password = nullptr);  // Call in loop for auto-reconnect
   
   // Status functions
   IPAddress getIP();
@@ -74,7 +74,7 @@ bool WiFiManager::isConnected() {
   return WiFi.status() == WL_CONNECTED;
 }
 
-void WiFiManager::handleConnection() {
+void WiFiManager::handleConnection(const char* ssid, const char* password) {
   if (!autoReconnect) return;
   
   // Check if we need to reconnect
@@ -86,8 +86,8 @@ void WiFiManager::handleConnection() {
       lastReconnectAttempt = currentTime;
       reconnectAttempts++;
       
-      // Try to reconnect
-      if (connect(WIFI_SSID, WIFI_PASSWORD)) {
+      // Try to reconnect with provided credentials
+      if (ssid && password && connect(ssid, password)) {
         reconnectAttempts = 0;
       } else {
         // After 10 failed attempts, reset the WiFi module

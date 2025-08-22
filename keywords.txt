@@ -1,0 +1,57 @@
+#######################################
+# Syntax Coloring Map for MatrixPortalTodoServer
+#######################################
+
+#######################################
+# Classes (KEYWORD1)
+#######################################
+
+TodoManager	KEYWORD1
+SimpleDisplay	KEYWORD1
+WiFiManager	KEYWORD1
+StorageManager	KEYWORD1
+HTTPServer	KEYWORD1
+WebContent	KEYWORD1
+RuntimeConfig	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+addTodo	KEYWORD2
+deleteTodo	KEYWORD2
+toggleTodo	KEYWORD2
+reorderTodo	KEYWORD2
+getTodos	KEYWORD2
+getTodoCount	KEYWORD2
+loadFromJSON	KEYWORD2
+exportToJSON	KEYWORD2
+saveTodos	KEYWORD2
+loadTodos	KEYWORD2
+loadRuntimeConfig	KEYWORD2
+loadSecretsFile	KEYWORD2
+loadConfigFile	KEYWORD2
+showBootMessage	KEYWORD2
+showBootStatus	KEYWORD2
+showWiFiInit	KEYWORD2
+showWiFiConnecting	KEYWORD2
+showWiFiConnected	KEYWORD2
+showIP	KEYWORD2
+displayTodos	KEYWORD2
+updateScrolling	KEYWORD2
+drawProgressBar	KEYWORD2
+handleClients	KEYWORD2
+handleTodoAPI	KEYWORD2
+sendJSONResponse	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+MAX_TODOS	LITERAL1
+MAX_TODO_LENGTH	LITERAL1
+WIFI_SSID	LITERAL1
+WIFI_PASSWORD	LITERAL1
+SERVER_PORT	LITERAL1
+MATRIX_WIDTH	LITERAL1
+MATRIX_HEIGHT	LITERAL1
