@@ -19,7 +19,7 @@ A professional web-based TODO management system running on the Adafruit MatrixPo
 
 ```bash
 git clone https://github.com/johnwyles/MatrixPortalTodoServer
-cd matrixm4portal
+cd MatrixPortalTodoServer
 ./setup.sh
 ```
 
